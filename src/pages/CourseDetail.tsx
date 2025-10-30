@@ -1,0 +1,309 @@
+import { useParams } from "react-router-dom";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { 
+  Play, Clock, Users, Star, Award, CheckCircle2, 
+  Globe, Smartphone, FileText, Download 
+} from "lucide-react";
+
+const CourseDetail = () => {
+  const { id } = useParams();
+
+  // Mock course data - in production, this would be fetched from API
+  const course = {
+    id: Number(id),
+    title: "Complete Web Development Bootcamp 2024",
+    instructor: "Dr. Angela Yu",
+    instructorImage: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop",
+    thumbnail: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=1200&h=600&fit=crop",
+    description: "Master web development from scratch with HTML, CSS, JavaScript, React, Node.js, and more. Build real-world projects and become a full-stack developer.",
+    duration: "52h",
+    students: 12450,
+    rating: 4.9,
+    reviews: 3240,
+    price: 89.99,
+    category: "Web Development",
+    level: "Beginner",
+    language: "English",
+    lastUpdated: "January 2024",
+    whatYouWillLearn: [
+      "Build 16 web development projects for your portfolio",
+      "Master frontend and backend web development",
+      "Learn React, Node.js, Express, MongoDB",
+      "Create responsive websites with modern CSS",
+      "Deploy your applications to the cloud",
+      "Work with APIs and databases",
+    ],
+    curriculum: [
+      {
+        section: "Introduction to Web Development",
+        lectures: 8,
+        duration: "1h 30m",
+        lessons: [
+          "Course Introduction",
+          "How the Internet Works",
+          "Setting Up Your Development Environment",
+        ],
+      },
+      {
+        section: "HTML & CSS Fundamentals",
+        lectures: 15,
+        duration: "4h 20m",
+        lessons: [
+          "HTML Basics",
+          "CSS Styling",
+          "Flexbox & Grid",
+          "Responsive Design",
+        ],
+      },
+      {
+        section: "JavaScript Essentials",
+        lectures: 22,
+        duration: "6h 45m",
+        lessons: [
+          "Variables and Data Types",
+          "Functions and Scope",
+          "DOM Manipulation",
+          "Async JavaScript",
+        ],
+      },
+      {
+        section: "React Development",
+        lectures: 28,
+        duration: "8h 30m",
+        lessons: [
+          "React Fundamentals",
+          "Components and Props",
+          "State Management",
+          "React Hooks",
+        ],
+      },
+    ],
+    requirements: [
+      "No programming experience needed",
+      "A computer with internet connection",
+      "Enthusiasm to learn web development",
+    ],
+  };
+
+  return (
+    <div className="min-h-screen">
+      <Navbar />
+
+      {/* Hero Section */}
+      <section className="pt-20 pb-8 bg-gradient-to-b from-muted/50 to-background">
+        <div className="container mx-auto px-4">
+          <div className="grid lg:grid-cols-3 gap-8">
+            {/* Left Content */}
+            <div className="lg:col-span-2 space-y-6">
+              <div className="flex gap-2 mb-4">
+                <Badge className="gradient-primary text-primary-foreground">{course.category}</Badge>
+                <Badge variant="secondary">{course.level}</Badge>
+              </div>
+
+              <h1 className="text-4xl lg:text-5xl font-bold">{course.title}</h1>
+              
+              <p className="text-lg text-muted-foreground">{course.description}</p>
+
+              <div className="flex flex-wrap gap-4 text-sm">
+                <div className="flex items-center gap-1">
+                  <Star className="h-5 w-5 text-primary fill-primary" />
+                  <span className="font-semibold">{course.rating}</span>
+                  <span className="text-muted-foreground">({course.reviews.toLocaleString()} reviews)</span>
+                </div>
+                <div className="flex items-center gap-1 text-muted-foreground">
+                  <Users className="h-5 w-5" />
+                  <span>{course.students.toLocaleString()} students</span>
+                </div>
+                <div className="flex items-center gap-1 text-muted-foreground">
+                  <Clock className="h-5 w-5" />
+                  <span>{course.duration} total</span>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                <img
+                  src={course.instructorImage}
+                  alt={course.instructor}
+                  className="w-12 h-12 rounded-full"
+                />
+                <div>
+                  <p className="text-sm text-muted-foreground">Created by</p>
+                  <p className="font-semibold">{course.instructor}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Card - Enrollment */}
+            <div className="lg:col-span-1">
+              <Card className="p-6 sticky top-24 space-y-6 border-2 border-primary/20 shadow-xl shadow-primary/10">
+                <div className="relative rounded-lg overflow-hidden">
+                  <img
+                    src={course.thumbnail}
+                    alt={course.title}
+                    className="w-full h-48 object-cover"
+                  />
+                  <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center">
+                    <Button size="lg" className="gradient-primary text-primary-foreground">
+                      <Play className="h-6 w-6 mr-2" />
+                      Preview Course
+                    </Button>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-baseline gap-2 mb-4">
+                    <span className="text-4xl font-bold text-primary">${course.price}</span>
+                    <span className="text-muted-foreground line-through">$199.99</span>
+                  </div>
+                  <Button size="lg" className="w-full gradient-primary text-primary-foreground hover:opacity-90 transition-smooth">
+                    Enroll Now
+                  </Button>
+                  <p className="text-center text-sm text-muted-foreground mt-2">
+                    30-day money-back guarantee
+                  </p>
+                </div>
+
+                <div className="space-y-3 pt-4 border-t border-border">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    <span>{course.duration} on-demand video</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <FileText className="h-4 w-4 text-muted-foreground" />
+                    <span>16 coding exercises</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Download className="h-4 w-4 text-muted-foreground" />
+                    <span>Downloadable resources</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Smartphone className="h-4 w-4 text-muted-foreground" />
+                    <span>Access on mobile and TV</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Award className="h-4 w-4 text-muted-foreground" />
+                    <span>Certificate of completion</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Globe className="h-4 w-4 text-muted-foreground" />
+                    <span>Lifetime access</span>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Course Content */}
+      <section className="py-12">
+        <div className="container mx-auto px-4">
+          <div className="lg:w-2/3">
+            <Tabs defaultValue="overview" className="space-y-6">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="curriculum">Curriculum</TabsTrigger>
+                <TabsTrigger value="instructor">Instructor</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="overview" className="space-y-6">
+                <Card className="p-6">
+                  <h2 className="text-2xl font-bold mb-4">What you'll learn</h2>
+                  <div className="grid md:grid-cols-2 gap-3">
+                    {course.whatYouWillLearn.map((item, index) => (
+                      <div key={index} className="flex gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-success flex-shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+
+                <Card className="p-6">
+                  <h2 className="text-2xl font-bold mb-4">Requirements</h2>
+                  <ul className="space-y-2">
+                    {course.requirements.map((req, index) => (
+                      <li key={index} className="flex gap-2">
+                        <span className="text-muted-foreground">•</span>
+                        <span>{req}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="curriculum" className="space-y-4">
+                {course.curriculum.map((section, index) => (
+                  <Card key={index} className="p-6">
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <h3 className="text-xl font-bold mb-1">{section.section}</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {section.lectures} lectures • {section.duration}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      {section.lessons.map((lesson, lessonIndex) => (
+                        <div
+                          key={lessonIndex}
+                          className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors"
+                        >
+                          <Play className="h-4 w-4 text-muted-foreground" />
+                          <span>{lesson}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </Card>
+                ))}
+              </TabsContent>
+
+              <TabsContent value="instructor">
+                <Card className="p-6">
+                  <div className="flex gap-6 mb-6">
+                    <img
+                      src={course.instructorImage}
+                      alt={course.instructor}
+                      className="w-24 h-24 rounded-full"
+                    />
+                    <div>
+                      <h2 className="text-2xl font-bold mb-2">{course.instructor}</h2>
+                      <p className="text-muted-foreground mb-3">
+                        Lead Instructor, Developer
+                      </p>
+                      <div className="flex gap-4 text-sm">
+                        <div className="flex items-center gap-1">
+                          <Star className="h-4 w-4 text-primary fill-primary" />
+                          <span>4.9 Instructor Rating</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Users className="h-4 w-4" />
+                          <span>50K+ Students</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-muted-foreground">
+                    Dr. Angela Yu is a renowned educator and developer with over 10 years of experience
+                    teaching programming to thousands of students worldwide. She holds a Ph.D. in Computer
+                    Science and has worked with leading tech companies before dedicating her career to education.
+                  </p>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+};
+
+export default CourseDetail;
