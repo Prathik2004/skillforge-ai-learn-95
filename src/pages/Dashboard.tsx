@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -6,13 +6,16 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Play, Clock, Award, TrendingUp, BookOpen, Loader2 } from "lucide-react";
+import { Play, Clock, Award, TrendingUp, BookOpen, Loader2, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useCourseRecommendations } from "@/hooks/useCourseRecommendations";
 
 const Dashboard = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const { recommendations, loading: aiLoading } = useCourseRecommendations(user?.id);
+  const [activeTab, setActiveTab] = useState("courses");
 
   useEffect(() => {
     if (!loading && !user) {
@@ -134,10 +137,13 @@ const Dashboard = () => {
           </div>
 
           {/* Main Content */}
-          <Tabs defaultValue="courses" className="space-y-6">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
             <TabsList>
               <TabsTrigger value="courses">My Courses</TabsTrigger>
-              <TabsTrigger value="recommended">Recommended</TabsTrigger>
+              <TabsTrigger value="recommended">
+                <Sparkles className="h-4 w-4 mr-2" />
+                AI Recommended
+              </TabsTrigger>
               <TabsTrigger value="achievements">Achievements</TabsTrigger>
             </TabsList>
 
@@ -187,37 +193,83 @@ const Dashboard = () => {
 
             <TabsContent value="recommended" className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold mb-4">AI-Powered Recommendations</h2>
+                <div className="flex items-center gap-2 mb-4">
+                  <Sparkles className="h-6 w-6 text-primary" />
+                  <h2 className="text-2xl font-bold">AI-Powered Recommendations</h2>
+                </div>
                 <p className="text-muted-foreground mb-6">
-                  Based on your learning patterns and interests, we recommend these courses
+                  Personalized course suggestions based on your learning patterns and progress
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {recommendedCourses.map((course) => (
-                  <Card key={course.id} className="overflow-hidden">
-                    <img
-                      src={course.thumbnail}
-                      alt={course.title}
-                      className="w-full h-48 object-cover"
-                    />
-                    <div className="p-6 space-y-4">
-                      <div>
-                        <h3 className="font-bold text-lg mb-2">{course.title}</h3>
-                        <p className="text-sm text-muted-foreground flex items-center gap-2">
-                          <TrendingUp className="h-4 w-4" />
-                          {course.reason}
-                        </p>
+              {aiLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <div className="text-center space-y-3">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto" />
+                    <p className="text-muted-foreground">AI is analyzing your learning journey...</p>
+                  </div>
+                </div>
+              ) : recommendations.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {recommendations.map((course: any) => (
+                    <Card key={course.id} className="overflow-hidden border-primary/20">
+                      <img
+                        src={course.thumbnail_url || "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400&h=200&fit=crop"}
+                        alt={course.title}
+                        className="w-full h-48 object-cover"
+                      />
+                      <div className="p-6 space-y-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1">
+                            <h3 className="font-bold text-lg mb-2">{course.title}</h3>
+                            <p className="text-sm text-muted-foreground line-clamp-2">
+                              {course.description}
+                            </p>
+                          </div>
+                          <Sparkles className="h-5 w-5 text-primary flex-shrink-0" />
+                        </div>
+                        
+                        <div className="flex items-center gap-4 text-sm">
+                          <span className="px-2 py-1 rounded-md bg-primary/10 text-primary">
+                            {course.category}
+                          </span>
+                          <span className="text-muted-foreground">{course.level}</span>
+                          {course.rating && (
+                            <span className="flex items-center gap-1">
+                              <TrendingUp className="h-4 w-4 text-primary" />
+                              {course.rating}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <Link to={`/course/${course.id}`} className="flex-1">
+                            <Button variant="outline" className="w-full hover:gradient-primary hover:text-primary-foreground transition-all">
+                              View Course
+                            </Button>
+                          </Link>
+                          <span className="text-xl font-bold text-primary">
+                            ${course.price || 0}
+                          </span>
+                        </div>
                       </div>
-                      <Link to={`/course/${course.id}`}>
-                        <Button variant="outline" className="w-full hover:gradient-primary hover:text-primary-foreground transition-all">
-                          View Course
-                        </Button>
-                      </Link>
-                    </div>
-                  </Card>
-                ))}
-              </div>
+                    </Card>
+                  ))}
+                </div>
+              ) : (
+                <Card className="p-8 text-center">
+                  <Sparkles className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <h3 className="text-xl font-bold mb-2">No recommendations yet</h3>
+                  <p className="text-muted-foreground mb-6">
+                    Enroll in some courses to get personalized AI recommendations!
+                  </p>
+                  <Link to="/courses">
+                    <Button className="gradient-primary text-primary-foreground">
+                      Browse Courses
+                    </Button>
+                  </Link>
+                </Card>
+              )}
             </TabsContent>
 
             <TabsContent value="achievements">
