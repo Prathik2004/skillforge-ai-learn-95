@@ -1,13 +1,37 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Play, Clock, Award, TrendingUp, BookOpen } from "lucide-react";
+import { Play, Clock, Award, TrendingUp, BookOpen, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 
 const Dashboard = () => {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/auth");
+    }
+  }, [user, loading, navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
   const enrolledCourses = [
     {
       id: 1,
@@ -52,7 +76,9 @@ const Dashboard = () => {
         <div className="container mx-auto px-4">
           {/* Welcome Section */}
           <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-2">Welcome back, Student!</h1>
+            <h1 className="text-4xl font-bold mb-2">
+              Welcome back{user.email ? `, ${user.email.split('@')[0]}` : ''}!
+            </h1>
             <p className="text-lg text-muted-foreground">Continue your learning journey</p>
           </div>
 
