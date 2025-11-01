@@ -1,21 +1,90 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import EnrollmentModal from "@/components/EnrollmentModal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Play, Clock, Users, Star, Award, CheckCircle2, 
-  Globe, Smartphone, FileText, Download 
+  Globe, Smartphone, FileText, Download, Loader2
 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 
 const CourseDetail = () => {
   const { id } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [enrollmentModalOpen, setEnrollmentModalOpen] = useState(false);
+  const [isEnrolled, setIsEnrolled] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const checkEnrollment = async () => {
+      if (!user || !id) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const { data } = await supabase
+          .from("enrollments")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("course_id", id)
+          .maybeSingle();
+
+        setIsEnrolled(!!data);
+      } catch (error) {
+        console.error("Error checking enrollment:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkEnrollment();
+  }, [user, id]);
+
+  const handleEnrollClick = () => {
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
+    setEnrollmentModalOpen(true);
+  };
+
+  // Fetch course data from database
+  const [course, setCourse] = useState<any>(null);
+  
+  useEffect(() => {
+    const fetchCourse = async () => {
+      if (!id) return;
+      
+      const { data } = await supabase
+        .from("courses")
+        .select("*")
+        .eq("id", id)
+        .single();
+      
+      setCourse(data);
+    };
+
+    fetchCourse();
+  }, [id]);
+
+  if (!course) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   // Mock course data - in production, this would be fetched from API
-  const course = {
+  const courseDetails = {
     id: Number(id),
     title: "Complete Web Development Bootcamp 2024",
     instructor: "Dr. Angela Yu",
@@ -141,13 +210,13 @@ const CourseDetail = () => {
 
             {/* Right Card - Enrollment */}
             <div className="lg:col-span-1">
-              <Card className="p-6 sticky top-24 space-y-6 border-2 border-primary/20 shadow-xl shadow-primary/10">
-                <div className="relative rounded-lg overflow-hidden">
-                  <img
-                    src={course.thumbnail}
-                    alt={course.title}
-                    className="w-full h-48 object-cover"
-                  />
+            <Card className="p-6 sticky top-24 space-y-6 border-2 border-primary/20 shadow-xl shadow-primary/10">
+              <div className="relative rounded-lg overflow-hidden">
+                <img
+                  src={courseDetails.thumbnail}
+                  alt={courseDetails.title}
+                  className="w-full h-48 object-cover"
+                />
                   <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center">
                     <Button size="lg" className="gradient-primary text-primary-foreground">
                       <Play className="h-6 w-6 mr-2" />
@@ -156,24 +225,46 @@ const CourseDetail = () => {
                   </div>
                 </div>
 
-                <div>
-                  <div className="flex items-baseline gap-2 mb-4">
-                    <span className="text-4xl font-bold text-primary">${course.price}</span>
-                    <span className="text-muted-foreground line-through">$199.99</span>
-                  </div>
-                  <Button size="lg" className="w-full gradient-primary text-primary-foreground hover:opacity-90 transition-smooth">
-                    Enroll Now
-                  </Button>
+              <div>
+                <div className="flex items-baseline gap-2 mb-4">
+                  <span className="text-4xl font-bold text-primary">${courseDetails.price}</span>
+                  <span className="text-muted-foreground line-through">$199.99</span>
+                </div>
+                  
+                  {loading ? (
+                    <Button size="lg" className="w-full" disabled>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Loading...
+                    </Button>
+                  ) : isEnrolled ? (
+                    <Button 
+                      size="lg" 
+                      className="w-full gradient-primary text-primary-foreground"
+                      onClick={() => navigate("/dashboard")}
+                    >
+                      <Play className="mr-2 h-5 w-5" />
+                      Continue Learning
+                    </Button>
+                  ) : (
+                    <Button 
+                      size="lg" 
+                      className="w-full gradient-primary text-primary-foreground hover:opacity-90 transition-smooth"
+                      onClick={handleEnrollClick}
+                    >
+                      Enroll Now
+                    </Button>
+                  )}
+                  
                   <p className="text-center text-sm text-muted-foreground mt-2">
                     30-day money-back guarantee
                   </p>
                 </div>
 
-                <div className="space-y-3 pt-4 border-t border-border">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Clock className="h-4 w-4 text-muted-foreground" />
-                    <span>{course.duration} on-demand video</span>
-                  </div>
+              <div className="space-y-3 pt-4 border-t border-border">
+                <div className="flex items-center gap-2 text-sm">
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <span>{courseDetails.duration} on-demand video</span>
+                </div>
                   <div className="flex items-center gap-2 text-sm">
                     <FileText className="h-4 w-4 text-muted-foreground" />
                     <span>16 coding exercises</span>
@@ -216,7 +307,7 @@ const CourseDetail = () => {
                 <Card className="p-6">
                   <h2 className="text-2xl font-bold mb-4">What you'll learn</h2>
                   <div className="grid md:grid-cols-2 gap-3">
-                    {course.whatYouWillLearn.map((item, index) => (
+                    {courseDetails.whatYouWillLearn.map((item, index) => (
                       <div key={index} className="flex gap-2">
                         <CheckCircle2 className="h-5 w-5 text-success flex-shrink-0 mt-0.5" />
                         <span>{item}</span>
@@ -228,7 +319,7 @@ const CourseDetail = () => {
                 <Card className="p-6">
                   <h2 className="text-2xl font-bold mb-4">Requirements</h2>
                   <ul className="space-y-2">
-                    {course.requirements.map((req, index) => (
+                    {courseDetails.requirements.map((req, index) => (
                       <li key={index} className="flex gap-2">
                         <span className="text-muted-foreground">•</span>
                         <span>{req}</span>
@@ -239,7 +330,7 @@ const CourseDetail = () => {
               </TabsContent>
 
               <TabsContent value="curriculum" className="space-y-4">
-                {course.curriculum.map((section, index) => (
+                {courseDetails.curriculum.map((section, index) => (
                   <Card key={index} className="p-6">
                     <div className="flex justify-between items-start mb-4">
                       <div>
@@ -268,12 +359,12 @@ const CourseDetail = () => {
                 <Card className="p-6">
                   <div className="flex gap-6 mb-6">
                     <img
-                      src={course.instructorImage}
-                      alt={course.instructor}
+                      src={courseDetails.instructorImage}
+                      alt={courseDetails.instructor}
                       className="w-24 h-24 rounded-full"
                     />
                     <div>
-                      <h2 className="text-2xl font-bold mb-2">{course.instructor}</h2>
+                      <h2 className="text-2xl font-bold mb-2">{courseDetails.instructor}</h2>
                       <p className="text-muted-foreground mb-3">
                         Lead Instructor, Developer
                       </p>
@@ -302,6 +393,18 @@ const CourseDetail = () => {
       </section>
 
       <Footer />
+      
+      {/* Enrollment Modal */}
+      {user && (
+        <EnrollmentModal
+          open={enrollmentModalOpen}
+          onOpenChange={setEnrollmentModalOpen}
+          courseId={id!}
+          courseTitle={courseDetails.title}
+          coursePrice={courseDetails.price}
+          userId={user.id}
+        />
+      )}
     </div>
   );
 };

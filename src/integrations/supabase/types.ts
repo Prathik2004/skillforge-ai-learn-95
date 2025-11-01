@@ -21,7 +21,7 @@ export type Database = {
           description: string | null
           duration: string | null
           id: string
-          instructor_id: string
+          instructor_id: string | null
           level: string
           price: number
           rating: number | null
@@ -36,7 +36,7 @@ export type Database = {
           description?: string | null
           duration?: string | null
           id?: string
-          instructor_id: string
+          instructor_id?: string | null
           level: string
           price?: number
           rating?: number | null
@@ -51,7 +51,7 @@ export type Database = {
           description?: string | null
           duration?: string | null
           id?: string
-          instructor_id?: string
+          instructor_id?: string | null
           level?: string
           price?: number
           rating?: number | null

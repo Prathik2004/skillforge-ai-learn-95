@@ -2,6 +2,8 @@ import CourseCard from "./CourseCard";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const SAMPLE_COURSES = [
   {
@@ -79,6 +81,21 @@ const SAMPLE_COURSES = [
 ];
 
 const FeaturedCourses = () => {
+  const [courses, setCourses] = useState<any[]>([]);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      const { data } = await supabase
+        .from("courses")
+        .select("*")
+        .order("rating", { ascending: false })
+        .limit(6);
+      
+      setCourses(data || []);
+    };
+
+    fetchCourses();
+  }, []);
   return (
     <section className="py-20 bg-muted/30">
       <div className="container mx-auto px-4">
@@ -98,8 +115,20 @@ const FeaturedCourses = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {SAMPLE_COURSES.map((course) => (
-            <CourseCard key={course.id} {...course} />
+          {courses.map((course) => (
+            <CourseCard 
+              key={course.id} 
+              id={course.id}
+              title={course.title}
+              instructor="SkillForge Instructor"
+              thumbnail={course.thumbnail_url}
+              duration={course.duration}
+              students={course.total_students}
+              rating={course.rating}
+              price={course.price}
+              category={course.category}
+              level={course.level}
+            />
           ))}
         </div>
       </div>
