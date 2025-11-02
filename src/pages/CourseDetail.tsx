@@ -182,28 +182,28 @@ const CourseDetail = () => {
               <div className="flex flex-wrap gap-4 text-sm">
                 <div className="flex items-center gap-1">
                   <Star className="h-5 w-5 text-primary fill-primary" />
-                  <span className="font-semibold">{course.rating}</span>
-                  <span className="text-muted-foreground">({course.reviews.toLocaleString()} reviews)</span>
+                  <span className="font-semibold">{course.rating || 0}</span>
+                  <span className="text-muted-foreground">(0 reviews)</span>
                 </div>
                 <div className="flex items-center gap-1 text-muted-foreground">
                   <Users className="h-5 w-5" />
-                  <span>{course.students.toLocaleString()} students</span>
+                  <span>{course.total_students?.toLocaleString() || 0} students</span>
                 </div>
                 <div className="flex items-center gap-1 text-muted-foreground">
                   <Clock className="h-5 w-5" />
-                  <span>{course.duration} total</span>
+                  <span>{course.duration || "N/A"} total</span>
                 </div>
               </div>
 
               <div className="flex items-center gap-4">
                 <img
-                  src={course.instructorImage}
-                  alt={course.instructor}
+                  src={courseDetails.instructorImage}
+                  alt={courseDetails.instructor}
                   className="w-12 h-12 rounded-full"
                 />
                 <div>
                   <p className="text-sm text-muted-foreground">Created by</p>
-                  <p className="font-semibold">{course.instructor}</p>
+                  <p className="font-semibold">{courseDetails.instructor}</p>
                 </div>
               </div>
             </div>
