@@ -13,6 +13,10 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { CourseReviews } from "@/components/CourseReviews";
+import { QuizPlayer } from "@/components/QuizPlayer";
+import { Certificate } from "@/components/Certificate";
+import { CoursePreview } from "@/components/CoursePreview";
 
 const CourseDetail = () => {
   const { id } = useParams();
@@ -21,6 +25,7 @@ const CourseDetail = () => {
   const [enrollmentModalOpen, setEnrollmentModalOpen] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     const checkEnrollment = async () => {
@@ -218,7 +223,11 @@ const CourseDetail = () => {
                   className="w-full h-48 object-cover"
                 />
                   <div className="absolute inset-0 bg-background/50 backdrop-blur-sm flex items-center justify-center">
-                    <Button size="lg" className="gradient-primary text-primary-foreground">
+                    <Button 
+                      size="lg" 
+                      className="gradient-primary text-primary-foreground"
+                      onClick={() => setPreviewOpen(true)}
+                    >
                       <Play className="h-6 w-6 mr-2" />
                       Preview Course
                     </Button>
@@ -297,9 +306,12 @@ const CourseDetail = () => {
         <div className="container mx-auto px-4">
           <div className="lg:w-2/3">
             <Tabs defaultValue="overview" className="space-y-6">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-6">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="curriculum">Curriculum</TabsTrigger>
+                <TabsTrigger value="quiz">Quiz</TabsTrigger>
+                <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                <TabsTrigger value="certificate">Certificate</TabsTrigger>
                 <TabsTrigger value="instructor">Instructor</TabsTrigger>
               </TabsList>
 
@@ -355,6 +367,18 @@ const CourseDetail = () => {
                 ))}
               </TabsContent>
 
+              <TabsContent value="quiz">
+                <QuizPlayer courseId={id!} />
+              </TabsContent>
+
+              <TabsContent value="reviews">
+                <CourseReviews courseId={id!} />
+              </TabsContent>
+
+              <TabsContent value="certificate">
+                <Certificate courseId={id!} courseTitle={course.title} />
+              </TabsContent>
+
               <TabsContent value="instructor">
                 <Card className="p-6">
                   <div className="flex gap-6 mb-6">
@@ -405,6 +429,13 @@ const CourseDetail = () => {
           userId={user.id}
         />
       )}
+      
+      {/* Course Preview Modal */}
+      <CoursePreview
+        open={previewOpen}
+        onOpenChange={setPreviewOpen}
+        courseTitle={course.title}
+      />
     </div>
   );
 };
