@@ -10,9 +10,10 @@ import { Play, Clock, Award, TrendingUp, BookOpen, Loader2, Sparkles } from "luc
 import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseRecommendations } from "@/hooks/useCourseRecommendations";
+import { GraduationCap } from "lucide-react";
 
 const Dashboard = () => {
-  const { user, loading } = useAuth();
+  const { user, userRole, loading } = useAuth();
   const navigate = useNavigate();
   const { recommendations, loading: aiLoading } = useCourseRecommendations(user?.id);
   const [activeTab, setActiveTab] = useState("courses");
@@ -79,10 +80,22 @@ const Dashboard = () => {
         <div className="container mx-auto px-4">
           {/* Welcome Section */}
           <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-2">
-              Welcome back{user.email ? `, ${user.email.split('@')[0]}` : ''}!
-            </h1>
-            <p className="text-lg text-muted-foreground">Continue your learning journey</p>
+            <div className="flex justify-between items-center">
+              <div>
+                <h1 className="text-4xl font-bold mb-2">
+                  Welcome back{user.email ? `, ${user.email.split('@')[0]}` : ''}!
+                </h1>
+                <p className="text-lg text-muted-foreground">Continue your learning journey</p>
+              </div>
+              {(userRole === "instructor" || userRole === "admin") && (
+                <Link to="/instructor">
+                  <Button className="gradient-primary text-primary-foreground">
+                    <GraduationCap className="h-4 w-4 mr-2" />
+                    Instructor Dashboard
+                  </Button>
+                </Link>
+              )}
+            </div>
           </div>
 
           {/* Stats Cards */}
