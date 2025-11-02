@@ -5,7 +5,7 @@ import { Clock, Users, Star, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface CourseCardProps {
-  id: number;
+  id: string;
   title: string;
   instructor: string;
   thumbnail: string;
