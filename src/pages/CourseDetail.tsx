@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Play, Clock, Users, Star, Award, CheckCircle2, 
-  Globe, Smartphone, FileText, Download, Loader2
+  Globe, Smartphone, FileText, Download, Loader2, BookOpen
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -63,21 +63,29 @@ const CourseDetail = () => {
 
   // Fetch course data from database
   const [course, setCourse] = useState<any>(null);
+  const [lessons, setLessons] = useState<any[]>([]);
   
   useEffect(() => {
-    const fetchCourse = async () => {
+    const fetchCourseData = async () => {
       if (!id) return;
       
-      const { data } = await supabase
+      const { data: courseData } = await supabase
         .from("courses")
         .select("*")
         .eq("id", id)
         .single();
       
-      setCourse(data);
+      const { data: lessonData } = await supabase
+        .from("course_lessons")
+        .select("*")
+        .eq("course_id", id)
+        .order("order_index", { ascending: true });
+      
+      setCourse(courseData);
+      setLessons(lessonData || []);
     };
 
-    fetchCourse();
+    fetchCourseData();
   }, [id]);
 
   if (!course) {
@@ -342,29 +350,54 @@ const CourseDetail = () => {
               </TabsContent>
 
               <TabsContent value="curriculum" className="space-y-4">
-                {courseDetails.curriculum.map((section, index) => (
-                  <Card key={index} className="p-6">
+                {lessons.length === 0 ? (
+                  <Card className="p-8 text-center">
+                    <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                    <h3 className="text-xl font-bold mb-2">No lessons yet</h3>
+                    <p className="text-muted-foreground">
+                      The instructor is still preparing the course content.
+                    </p>
+                  </Card>
+                ) : (
+                  <Card className="p-6">
                     <div className="flex justify-between items-start mb-4">
                       <div>
-                        <h3 className="text-xl font-bold mb-1">{section.section}</h3>
+                        <h3 className="text-xl font-bold mb-1">Course Content</h3>
                         <p className="text-sm text-muted-foreground">
-                          {section.lectures} lectures • {section.duration}
+                          {lessons.length} lessons
                         </p>
                       </div>
                     </div>
                     <div className="space-y-2">
-                      {section.lessons.map((lesson, lessonIndex) => (
+                      {lessons.map((lesson, index) => (
                         <div
-                          key={lessonIndex}
-                          className="flex items-center gap-3 p-3 rounded-lg hover:bg-muted/50 transition-colors"
+                          key={lesson.id}
+                          className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/50 transition-colors"
                         >
-                          <Play className="h-4 w-4 text-muted-foreground" />
-                          <span>{lesson}</span>
+                          <div className="flex items-center gap-3">
+                            <Play className="h-4 w-4 text-muted-foreground" />
+                            <div>
+                              <span className="font-medium">{lesson.title}</span>
+                              {lesson.description && (
+                                <p className="text-sm text-muted-foreground">{lesson.description}</p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {lesson.is_preview && (
+                              <Badge variant="secondary" className="text-xs">Preview</Badge>
+                            )}
+                            {lesson.duration && (
+                              <span className="text-sm text-muted-foreground">
+                                {Math.floor(lesson.duration / 60)}:{String(lesson.duration % 60).padStart(2, '0')}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       ))}
                     </div>
                   </Card>
-                ))}
+                )}
               </TabsContent>
 
               <TabsContent value="quiz">

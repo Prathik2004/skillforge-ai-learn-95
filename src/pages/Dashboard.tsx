@@ -11,12 +11,15 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { useCourseRecommendations } from "@/hooks/useCourseRecommendations";
 import { GraduationCap } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 const Dashboard = () => {
   const { user, userRole, loading } = useAuth();
   const navigate = useNavigate();
   const { recommendations, loading: aiLoading } = useCourseRecommendations(user?.id);
   const [activeTab, setActiveTab] = useState("courses");
+  const [enrolledCourses, setEnrolledCourses] = useState<any[]>([]);
+  const [dataLoading, setDataLoading] = useState(true);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -24,7 +27,46 @@ const Dashboard = () => {
     }
   }, [user, loading, navigate]);
 
-  if (loading) {
+  useEffect(() => {
+    const fetchEnrollments = async () => {
+      if (!user) return;
+      
+      try {
+        const { data: enrollments } = await supabase
+          .from("enrollments")
+          .select(`
+            *,
+            courses (
+              id,
+              title,
+              thumbnail_url,
+              duration
+            )
+          `)
+          .eq("user_id", user.id);
+
+        if (enrollments) {
+          setEnrolledCourses(enrollments.map((e: any) => ({
+            id: e.courses.id,
+            title: e.courses.title,
+            thumbnail: e.courses.thumbnail_url || "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&h=300&fit=crop",
+            progress: e.progress || 0,
+            totalLessons: e.total_lessons || 0,
+            completedLessons: e.completed_lessons || 0,
+            lastWatched: e.last_watched || "Continue learning",
+          })));
+        }
+      } catch (error) {
+        console.error("Error fetching enrollments:", error);
+      } finally {
+        setDataLoading(false);
+      }
+    };
+
+    fetchEnrollments();
+  }, [user]);
+
+  if (loading || dataLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -35,42 +77,6 @@ const Dashboard = () => {
   if (!user) {
     return null;
   }
-
-  const enrolledCourses = [
-    {
-      id: 1,
-      title: "Complete Web Development Bootcamp 2024",
-      thumbnail: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&h=300&fit=crop",
-      progress: 45,
-      totalLessons: 156,
-      completedLessons: 70,
-      lastWatched: "Introduction to React Hooks",
-    },
-    {
-      id: 2,
-      title: "Python for Data Science and Machine Learning",
-      thumbnail: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=400&h=300&fit=crop",
-      progress: 23,
-      totalLessons: 142,
-      completedLessons: 33,
-      lastWatched: "Pandas DataFrames",
-    },
-  ];
-
-  const recommendedCourses = [
-    {
-      id: 4,
-      title: "React & TypeScript - The Complete Guide",
-      thumbnail: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=400&h=300&fit=crop",
-      reason: "Based on your Web Development progress",
-    },
-    {
-      id: 7,
-      title: "AWS Certified Solutions Architect",
-      thumbnail: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=300&fit=crop",
-      reason: "Popular in your field",
-    },
-  ];
 
   return (
     <div className="min-h-screen">
@@ -106,7 +112,7 @@ const Dashboard = () => {
                   <BookOpen className="h-6 w-6 text-primary-foreground" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">2</p>
+                  <p className="text-2xl font-bold">{enrolledCourses.length}</p>
                   <p className="text-sm text-muted-foreground">Courses Enrolled</p>
                 </div>
               </div>
@@ -161,8 +167,22 @@ const Dashboard = () => {
             </TabsList>
 
             <TabsContent value="courses" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {enrolledCourses.map((course) => (
+              {enrolledCourses.length === 0 ? (
+                <Card className="p-8 text-center">
+                  <BookOpen className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <h3 className="text-xl font-bold mb-2">No courses yet</h3>
+                  <p className="text-muted-foreground mb-6">
+                    Start your learning journey by enrolling in a course!
+                  </p>
+                  <Link to="/courses">
+                    <Button className="gradient-primary text-primary-foreground">
+                      Browse Courses
+                    </Button>
+                  </Link>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {enrolledCourses.map((course) => (
                   <Card key={course.id} className="overflow-hidden">
                     <div className="grid md:grid-cols-5 gap-0">
                       <div className="md:col-span-2">
@@ -200,8 +220,9 @@ const Dashboard = () => {
                       </div>
                     </div>
                   </Card>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </TabsContent>
 
             <TabsContent value="recommended" className="space-y-6">

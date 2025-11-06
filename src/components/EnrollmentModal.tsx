@@ -62,13 +62,19 @@ const EnrollmentModal = ({
       // Simulate payment processing
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
+      // Get total lessons count
+      const { count: totalLessons } = await supabase
+        .from("course_lessons")
+        .select("*", { count: "exact", head: true })
+        .eq("course_id", courseId);
+
       // Insert enrollment into database
       const { data, error } = await supabase.from("enrollments").insert({
         user_id: userId,
         course_id: courseId,
         progress: 0,
         completed_lessons: 0,
-        total_lessons: 156, // This should come from course data
+        total_lessons: totalLessons || 0,
       }).select().single();
 
       if (error) {
