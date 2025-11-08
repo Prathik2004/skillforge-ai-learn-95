@@ -59,67 +59,38 @@ const EnrollmentModal = ({
     setLoading(true);
 
     try {
-      // Simulate payment processing
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      // Create Stripe checkout session
+      const { data, error } = await supabase.functions.invoke("create-payment", {
+        body: {
+          amount: coursePrice,
+          courseId: courseId,
+          courseTitle: courseTitle,
+        },
+      });
 
-      // Get total lessons count
-      const { count: totalLessons } = await supabase
-        .from("course_lessons")
-        .select("*", { count: "exact", head: true })
-        .eq("course_id", courseId);
+      if (error) throw error;
 
-      // Insert enrollment into database
-      const { data, error } = await supabase.from("enrollments").insert({
-        user_id: userId,
-        course_id: courseId,
-        progress: 0,
-        completed_lessons: 0,
-        total_lessons: totalLessons || 0,
-      }).select().single();
-
-      if (error) {
-        if (error.code === "23505") {
-          // Unique constraint violation - already enrolled
-          toast({
-            title: "Already enrolled",
-            description: "You're already enrolled in this course!",
-            variant: "destructive",
-          });
-        } else {
-          throw error;
-        }
-      } else {
-        // Update course student count (optional, non-blocking)
-        const { data: courseData } = await supabase
-          .from("courses")
-          .select("total_students")
-          .eq("id", courseId)
-          .single();
+      if (data?.url) {
+        // Redirect to Stripe checkout in a new tab
+        window.open(data.url, '_blank');
         
-        if (courseData) {
-          supabase
-            .from("courses")
-            .update({ total_students: (courseData.total_students || 0) + 1 })
-            .eq("id", courseId)
-            .then(() => console.log("Student count updated"));
-        }
-
-        setEnrolled(true);
         toast({
-          title: "Enrollment successful! 🎉",
-          description: "Welcome to the course. Let's start learning!",
+          title: "Redirecting to Payment",
+          description: "Complete your payment to enroll in the course",
         });
 
-        // Redirect to dashboard after 2 seconds
+        // Close modal after redirect
         setTimeout(() => {
-          navigate("/dashboard");
-        }, 2000);
+          onOpenChange(false);
+        }, 1000);
+      } else {
+        throw new Error("No checkout URL received");
       }
     } catch (error: any) {
-      console.error("Enrollment error:", error);
+      console.error("Payment error:", error);
       toast({
-        title: "Enrollment failed",
-        description: error.message || "Something went wrong. Please try again.",
+        title: "Payment Failed",
+        description: error.message || "Failed to create payment session. Please try again.",
         variant: "destructive",
       });
     } finally {

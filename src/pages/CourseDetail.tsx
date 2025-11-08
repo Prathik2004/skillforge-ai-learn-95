@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -17,15 +17,91 @@ import { CourseReviews } from "@/components/CourseReviews";
 import { QuizPlayer } from "@/components/QuizPlayer";
 import { Certificate } from "@/components/Certificate";
 import { CoursePreview } from "@/components/CoursePreview";
+import { useToast } from "@/hooks/use-toast";
 
 const CourseDetail = () => {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { toast } = useToast();
   const [enrollmentModalOpen, setEnrollmentModalOpen] = useState(false);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
+
+  // Handle payment success and create enrollment
+  useEffect(() => {
+    const handlePaymentSuccess = async () => {
+      const paymentStatus = searchParams.get("payment");
+      
+      if (paymentStatus === "success" && user && id && !isEnrolled) {
+        try {
+          // Get total lessons count
+          const { count: totalLessons } = await supabase
+            .from("course_lessons")
+            .select("*", { count: "exact", head: true })
+            .eq("course_id", id);
+
+          // Create enrollment
+          const { error } = await supabase.from("enrollments").insert({
+            user_id: user.id,
+            course_id: id,
+            progress: 0,
+            completed_lessons: 0,
+            total_lessons: totalLessons || 0,
+          });
+
+          if (error && error.code !== "23505") {
+            throw error;
+          }
+
+          // Update course student count
+          const { data: courseData } = await supabase
+            .from("courses")
+            .select("total_students")
+            .eq("id", id)
+            .single();
+          
+          if (courseData) {
+            await supabase
+              .from("courses")
+              .update({ total_students: (courseData.total_students || 0) + 1 })
+              .eq("id", id);
+          }
+
+          setIsEnrolled(true);
+          toast({
+            title: "Enrollment Successful! 🎉",
+            description: "Welcome to the course. Let's start learning!",
+          });
+
+          // Clean up URL
+          searchParams.delete("payment");
+          setSearchParams(searchParams);
+        } catch (error: any) {
+          console.error("Enrollment error:", error);
+          toast({
+            title: "Enrollment Failed",
+            description: "Please contact support if the issue persists.",
+            variant: "destructive",
+          });
+        }
+      } else if (paymentStatus === "canceled") {
+        toast({
+          title: "Payment Canceled",
+          description: "Your payment was canceled. You can try again anytime.",
+          variant: "destructive",
+        });
+        
+        // Clean up URL
+        searchParams.delete("payment");
+        setSearchParams(searchParams);
+      }
+    };
+
+    handlePaymentSuccess();
+  }, [searchParams, user, id, isEnrolled]);
 
   useEffect(() => {
     const checkEnrollment = async () => {
