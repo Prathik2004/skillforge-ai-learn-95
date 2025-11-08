@@ -12,9 +12,16 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Client for auth
   const supabaseClient = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_ANON_KEY") ?? ""
+  );
+
+  // Admin client for bypassing RLS
+  const supabaseAdmin = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
   );
 
   try {
@@ -41,23 +48,23 @@ serve(async (req) => {
     const courseId = session.metadata?.courseId;
     if (!courseId) throw new Error("Course ID not found in session");
 
-    // Check if payment already recorded
-    const { data: existingPayment } = await supabaseClient
+    // Check if payment already recorded using admin client
+    const { data: existingPayment } = await supabaseAdmin
       .from("payments")
       .select("id")
       .eq("stripe_session_id", sessionId)
-      .single();
+      .maybeSingle();
 
     if (existingPayment) {
-      // Payment already processed
+      // Payment already processed, return success
       return new Response(
         JSON.stringify({ success: true, alreadyProcessed: true }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
       );
     }
 
-    // Record payment
-    const { error: paymentError } = await supabaseClient.from("payments").insert({
+    // Record payment using admin client
+    const { error: paymentError } = await supabaseAdmin.from("payments").insert({
       user_id: user.id,
       course_id: courseId,
       stripe_session_id: sessionId,
@@ -66,25 +73,54 @@ serve(async (req) => {
       status: "completed",
     });
 
-    if (paymentError) throw paymentError;
+    if (paymentError && paymentError.code !== "23505") {
+      // Ignore duplicate key errors, but throw other errors
+      throw paymentError;
+    }
 
-    // Check if already enrolled
-    const { data: existingEnrollment } = await supabaseClient
+    // Check if already enrolled using admin client
+    const { data: existingEnrollment } = await supabaseAdmin
       .from("enrollments")
       .select("id")
       .eq("user_id", user.id)
       .eq("course_id", courseId)
-      .single();
+      .maybeSingle();
 
     if (!existingEnrollment) {
-      // Create enrollment
-      const { error: enrollmentError } = await supabaseClient.from("enrollments").insert({
+      // Get total lessons count
+      const { count: totalLessons } = await supabaseAdmin
+        .from("course_lessons")
+        .select("*", { count: "exact", head: true })
+        .eq("course_id", courseId);
+
+      // Create enrollment using admin client to bypass RLS
+      const { error: enrollmentError } = await supabaseAdmin.from("enrollments").insert({
         user_id: user.id,
         course_id: courseId,
         progress: 0,
+        completed_lessons: 0,
+        total_lessons: totalLessons || 0,
       });
 
-      if (enrollmentError) throw enrollmentError;
+      if (enrollmentError && enrollmentError.code !== "23505") {
+        // Ignore duplicate errors, but throw other errors
+        console.error("Enrollment error:", enrollmentError);
+        throw enrollmentError;
+      }
+
+      // Update course student count
+      const { data: courseData } = await supabaseAdmin
+        .from("courses")
+        .select("total_students")
+        .eq("id", courseId)
+        .single();
+      
+      if (courseData) {
+        await supabaseAdmin
+          .from("courses")
+          .update({ total_students: (courseData.total_students || 0) + 1 })
+          .eq("id", courseId);
+      }
     }
 
     return new Response(
