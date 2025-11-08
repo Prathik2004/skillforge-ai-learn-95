@@ -30,60 +30,44 @@ const CourseDetail = () => {
   const [loading, setLoading] = useState(true);
   const [previewOpen, setPreviewOpen] = useState(false);
 
-  // Handle payment success and create enrollment
+  // Handle payment success and verify payment
   useEffect(() => {
     const handlePaymentSuccess = async () => {
       const paymentStatus = searchParams.get("payment");
+      const sessionId = searchParams.get("session_id");
       
-      if (paymentStatus === "success" && user && id && !isEnrolled) {
+      if (paymentStatus === "success" && sessionId && user && id) {
         try {
-          // Get total lessons count
-          const { count: totalLessons } = await supabase
-            .from("course_lessons")
-            .select("*", { count: "exact", head: true })
-            .eq("course_id", id);
-
-          // Create enrollment
-          const { error } = await supabase.from("enrollments").insert({
-            user_id: user.id,
-            course_id: id,
-            progress: 0,
-            completed_lessons: 0,
-            total_lessons: totalLessons || 0,
+          const { error } = await supabase.functions.invoke("verify-payment", {
+            body: { sessionId },
           });
 
-          if (error && error.code !== "23505") {
-            throw error;
-          }
+          if (error) throw error;
 
-          // Update course student count
-          const { data: courseData } = await supabase
-            .from("courses")
-            .select("total_students")
-            .eq("id", id)
-            .single();
-          
-          if (courseData) {
-            await supabase
-              .from("courses")
-              .update({ total_students: (courseData.total_students || 0) + 1 })
-              .eq("id", id);
-          }
-
-          setIsEnrolled(true);
           toast({
-            title: "Enrollment Successful! 🎉",
+            title: "Payment Successful! 🎉",
             description: "Welcome to the course. Let's start learning!",
           });
 
+          // Refresh enrollment status
+          const { data } = await supabase
+            .from("enrollments")
+            .select("id")
+            .eq("user_id", user.id)
+            .eq("course_id", id)
+            .maybeSingle();
+
+          setIsEnrolled(!!data);
+
           // Clean up URL
           searchParams.delete("payment");
+          searchParams.delete("session_id");
           setSearchParams(searchParams);
         } catch (error: any) {
-          console.error("Enrollment error:", error);
+          console.error("Payment verification error:", error);
           toast({
-            title: "Enrollment Failed",
-            description: "Please contact support if the issue persists.",
+            title: "Verification Error",
+            description: "Please contact support if you were charged.",
             variant: "destructive",
           });
         }
@@ -101,7 +85,7 @@ const CourseDetail = () => {
     };
 
     handlePaymentSuccess();
-  }, [searchParams, user, id, isEnrolled]);
+  }, [searchParams, user, id, toast, setSearchParams]);
 
   useEffect(() => {
     const checkEnrollment = async () => {

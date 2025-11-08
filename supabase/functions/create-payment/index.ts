@@ -48,13 +48,13 @@ serve(async (req) => {
               name: courseTitle || "Course Enrollment",
               description: `Enrollment for course: ${courseTitle}`,
             },
-            unit_amount: Math.round(amount * 100), // Convert to cents
+            unit_amount: Math.round(amount * 100),
           },
           quantity: 1,
         },
       ],
       mode: "payment",
-      success_url: `${req.headers.get("origin")}/course/${courseId}?payment=success`,
+      success_url: `${req.headers.get("origin")}/course/${courseId}?payment=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.headers.get("origin")}/course/${courseId}?payment=canceled`,
       metadata: {
         userId: user.id,
@@ -66,7 +66,7 @@ serve(async (req) => {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });
-  } catch (error) {
+  } catch (error: any) {
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,
