@@ -39,8 +39,14 @@ const Navbar = () => {
             <Link to="/dashboard" className="text-foreground/80 hover:text-primary transition-smooth">
               My Learning
             </Link>
-            <Link to="/about" className="text-foreground/80 hover:text-primary transition-smooth">
-              About
+            <Link to="/activity" className="text-foreground/80 hover:text-primary transition-smooth">
+              Activity
+            </Link>
+            <Link to="/wishlist" className="text-foreground/80 hover:text-primary transition-smooth">
+              Wishlist
+            </Link>
+            <Link to="/messages" className="text-foreground/80 hover:text-primary transition-smooth">
+              Messages
             </Link>
           </div>
 
@@ -73,6 +79,12 @@ const Navbar = () => {
                     <Link to="/dashboard" className="cursor-pointer">
                       <User className="mr-2 h-4 w-4" />
                       Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to={`/profile/${user.id}`} className="cursor-pointer">
+                      <User className="mr-2 h-4 w-4" />
+                      My Profile
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -124,11 +136,25 @@ const Navbar = () => {
                 My Learning
               </Link>
               <Link
-                to="/about"
+                to="/activity"
                 className="text-foreground/80 hover:text-primary transition-smooth"
                 onClick={() => setIsMenuOpen(false)}
               >
-                About
+                Activity
+              </Link>
+              <Link
+                to="/wishlist"
+                className="text-foreground/80 hover:text-primary transition-smooth"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Wishlist
+              </Link>
+              <Link
+                to="/messages"
+                className="text-foreground/80 hover:text-primary transition-smooth"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Messages
               </Link>
               <div className="flex flex-col gap-2 pt-4 border-t border-border">
                 {user ? (
@@ -145,6 +171,12 @@ const Navbar = () => {
                       <Button variant="ghost" className="w-full justify-start">
                         <User className="mr-2 h-4 w-4" />
                         Dashboard
+                      </Button>
+                    </Link>
+                    <Link to={`/profile/${user.id}`} onClick={() => setIsMenuOpen(false)}>
+                      <Button variant="ghost" className="w-full justify-start">
+                        <User className="mr-2 h-4 w-4" />
+                        My Profile
                       </Button>
                     </Link>
                     <Button

@@ -9,8 +9,9 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Play, Clock, Users, Star, Award, CheckCircle2, 
-  Globe, Smartphone, FileText, Download, Loader2, BookOpen
+  Globe, Smartphone, FileText, Download, Loader2, BookOpen, MessageSquare
 } from "lucide-react";
+import WishlistButton from "@/components/WishlistButton";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { CourseReviews } from "@/components/CourseReviews";
@@ -314,22 +315,48 @@ const CourseDetail = () => {
                       Loading...
                     </Button>
                   ) : isEnrolled ? (
-                    <Button 
-                      size="lg" 
-                      className="w-full gradient-primary text-primary-foreground"
-                      onClick={() => navigate("/dashboard")}
-                    >
-                      <Play className="mr-2 h-5 w-5" />
-                      Continue Learning
-                    </Button>
+                    <>
+                      <Button 
+                        size="lg" 
+                        className="w-full gradient-primary text-primary-foreground"
+                        onClick={() => navigate("/dashboard")}
+                      >
+                        <Play className="mr-2 h-5 w-5" />
+                        Continue Learning
+                      </Button>
+                      <div className="flex gap-2 mt-2">
+                        <Button
+                          variant="outline"
+                          className="flex-1"
+                          onClick={() => navigate(`/discussions/${id}`)}
+                        >
+                          <MessageSquare className="mr-2 h-4 w-4" />
+                          Discussions
+                        </Button>
+                        <WishlistButton courseId={id!} />
+                      </div>
+                    </>
                   ) : (
-                    <Button 
-                      size="lg" 
-                      className="w-full gradient-primary text-primary-foreground hover:opacity-90 transition-smooth"
-                      onClick={handleEnrollClick}
-                    >
-                      Enroll Now
-                    </Button>
+                    <>
+                      <div className="flex gap-2">
+                        <Button 
+                          size="lg" 
+                          className="flex-1 gradient-primary text-primary-foreground hover:opacity-90 transition-smooth"
+                          onClick={handleEnrollClick}
+                        >
+                          Enroll Now
+                        </Button>
+                        <WishlistButton courseId={id!} />
+                      </div>
+                      <Button
+                        variant="outline"
+                        className="w-full mt-2"
+                        onClick={() => navigate(`/discussions/${id}`)}
+                      >
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                        View Discussions
+                      </Button>
+                    </>
                   )}
                   
                   <p className="text-center text-sm text-muted-foreground mt-2">
