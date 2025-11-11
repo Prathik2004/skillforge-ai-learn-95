@@ -146,6 +146,20 @@ export const VideoPlayer = ({ courseId, lessonId, videoUrl, title }: VideoPlayer
           }}
         />
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+          <div className="mb-2">
+            <div className="flex justify-between items-center mb-1">
+              <span className="text-xs text-white/70">Progress</span>
+              <span className="text-xs text-white font-semibold">
+                {duration > 0 ? Math.round((currentTime / duration) * 100) : 0}%
+              </span>
+            </div>
+            <div className="relative h-1 bg-white/20 rounded-full overflow-hidden mb-2">
+              <div 
+                className="absolute top-0 left-0 h-full bg-primary transition-all duration-300"
+                style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
+              />
+            </div>
+          </div>
           <Slider
             value={[currentTime]}
             max={duration || 100}
