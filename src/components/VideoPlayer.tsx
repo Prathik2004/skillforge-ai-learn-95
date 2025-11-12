@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, Volume2, VolumeX, Maximize } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -21,6 +22,7 @@ export const VideoPlayer = ({ courseId, lessonId, videoUrl, title }: VideoPlayer
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const progressInterval = useRef<number>();
 
   useEffect(() => {
@@ -123,6 +125,13 @@ export const VideoPlayer = ({ courseId, lessonId, videoUrl, title }: VideoPlayer
     }
   };
 
+  const handleSpeedChange = (value: string) => {
+    if (!videoRef.current) return;
+    const speed = parseFloat(value);
+    videoRef.current.playbackRate = speed;
+    setPlaybackSpeed(speed);
+  };
+
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
@@ -196,9 +205,24 @@ export const VideoPlayer = ({ courseId, lessonId, videoUrl, title }: VideoPlayer
                 {formatTime(currentTime)} / {formatTime(duration)}
               </span>
             </div>
-            <Button size="icon" variant="ghost" onClick={toggleFullscreen}>
-              <Maximize className="h-5 w-5 text-white" />
-            </Button>
+            <div className="flex items-center gap-2">
+              <Select value={playbackSpeed.toString()} onValueChange={handleSpeedChange}>
+                <SelectTrigger className="w-20 h-8 bg-black/50 border-white/20 text-white text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="0.5">0.5x</SelectItem>
+                  <SelectItem value="0.75">0.75x</SelectItem>
+                  <SelectItem value="1">1x</SelectItem>
+                  <SelectItem value="1.25">1.25x</SelectItem>
+                  <SelectItem value="1.5">1.5x</SelectItem>
+                  <SelectItem value="2">2x</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button size="icon" variant="ghost" onClick={toggleFullscreen}>
+                <Maximize className="h-5 w-5 text-white" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>
