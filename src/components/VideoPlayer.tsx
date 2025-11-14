@@ -12,9 +12,10 @@ interface VideoPlayerProps {
   lessonId: string;
   videoUrl: string;
   title: string;
+  description?: string;
 }
 
-export const VideoPlayer = ({ courseId, lessonId, videoUrl, title }: VideoPlayerProps) => {
+export const VideoPlayer = ({ courseId, lessonId, videoUrl, title, description }: VideoPlayerProps) => {
   const { user } = useAuth();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -226,8 +227,14 @@ export const VideoPlayer = ({ courseId, lessonId, videoUrl, title }: VideoPlayer
           </div>
         </div>
       </div>
-      <div className="p-4">
-        <h3 className="font-semibold">{title}</h3>
+      <div className="p-6 space-y-4">
+        <h3 className="text-xl font-semibold">{title}</h3>
+        {description && (
+          <div className="space-y-2">
+            <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Lesson Summary</h4>
+            <p className="text-muted-foreground leading-relaxed">{description}</p>
+          </div>
+        )}
       </div>
     </Card>
   );
