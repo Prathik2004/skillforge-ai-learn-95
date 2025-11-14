@@ -13,7 +13,7 @@ export const CoursePreview = ({
   open,
   onOpenChange,
   courseTitle,
-  previewVideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+  previewVideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
 }: CoursePreviewProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
